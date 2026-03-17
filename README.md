@@ -1,10 +1,36 @@
-# Odoo 19 Module Development — Claude Code Skill
+# Odoo 19 Module Development — AI Skill
 
-AI skill that teaches Claude Code how to build production-grade Odoo 19 modules with modern UI capabilities.
+AI skill that teaches Claude Code, Cursor, Windsurf, Copilot, and 10+ AI assistants how to build production-grade Odoo 19 modules with modern UI capabilities.
+
+## Installation
+
+```bash
+# Install globally from npm
+npm install -g odoo19-module-development-skill
+
+# Install skill for your AI assistant (default: claude)
+odoo-skill init
+
+# Or specify your AI assistant
+odoo-skill init --ai cursor
+odoo-skill init --ai windsurf
+odoo-skill init --ai copilot
+odoo-skill init --ai all        # Install for all supported assistants
+```
+
+### Supported AI Assistants
+
+`claude` · `cursor` · `windsurf` · `copilot` · `roocode` · `gemini` · `kiro` · `codex` · `qoder` · `trae` · `opencode` · `continue` · `codebuddy` · `droid` · `antigravity`
+
+### Update to Latest Version
+
+```bash
+odoo-skill update
+```
 
 ## What This Skill Does
 
-When you work on any Odoo 19 `.py` or `.xml` file, Claude Code automatically loads this skill and follows Odoo 19 best practices — no need to repeat instructions every conversation.
+When you work on any Odoo 19 `.py` or `.xml` file, your AI assistant automatically loads this skill and follows Odoo 19 best practices — no need to repeat instructions every conversation.
 
 ### Covers
 
@@ -28,14 +54,11 @@ When you work on any Odoo 19 `.py` or `.xml` file, Claude Code automatically loa
 | `read_group()` | `_read_group()` |
 | Override `unlink()` | `@api.ondelete(at_uninstall=False)` |
 
-## Installation
-
-This skill is already installed at:
+## Installed Structure
 
 ```
-~/.claude/skills/odoo19-module-development/
-├── SKILL.md              # Main skill (loaded by Claude Code)
-├── README.md             # This file
+<ai-config-dir>/odoo19-module-development/
+├── SKILL.md              # Main skill (loaded automatically)
 └── references/           # 18 deep-dive API guides
     ├── odoo-19-actions.md
     ├── odoo-19-controller.md
@@ -57,11 +80,9 @@ This skill is already installed at:
     └── odoo-19-view.md
 ```
 
-Claude Code discovers this skill automatically via `~/.claude/skills/`. No additional configuration needed.
-
 ## Usage
 
-Just work on Odoo 19 code. The skill triggers automatically when Claude detects:
+Just work on Odoo 19 code. The skill triggers automatically when your AI detects:
 
 - Any `.py` or `.xml` in an Odoo addons directory
 - `__manifest__.py` edits
@@ -75,9 +96,22 @@ When building dashboards or rich interactive UIs, the skill guides you to use **
 
 ### Server Access
 
-Provide server credentials (e.g. `ubuntu@192.168.1.1`) and Claude will SSH in to inspect logs, config, service status — automatically, no confirmation needed.
+Provide server credentials (e.g. `ubuntu@192.168.1.1`) and the AI will SSH in to inspect logs, config, service status — automatically, no confirmation needed.
 
-**Deploy is opt-in only.** Claude will never deploy, restart, or modify the server unless you explicitly ask.
+**Deploy is opt-in only.** The AI will never deploy, restart, or modify the server unless you explicitly ask.
+
+## Release (for maintainers)
+
+```bash
+# 1. Bump version in package.json
+# 2. Commit and tag
+git add -A && git commit -m "release: v1.0.1"
+git tag v1.0.1
+git push origin main --tags
+# 3. GitHub Actions CD will auto-publish to npm
+```
+
+Requires `NPM_TOKEN` secret in GitHub repo settings.
 
 ## License
 

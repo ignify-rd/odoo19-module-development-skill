@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Verify CLI help output
+        run: node bin/odoo-skill.js --help
+
+      - name: Verify init command
+        run: node bin/odoo-skill.js init --help
+
+      - name: Verify update command
+        run: node bin/odoo-skill.js update --help
+
+      - name: Run npm test
+        run: npm test
+
+      - name: Test init --ai claude
+        run: |
+          mkdir -p /tmp/test-claude
+          cd /tmp/test-claude
+          node $GITHUB_WORKSPACE/bin/odoo-skill.js init --ai claude
+          test -d .claude/skills/odoo19-module-development
+          test -f .claude/skills/odoo19-module-development/SKILL.md
+          test -d .claude/skills/odoo19-module-development/references
+          echo "✔ claude: skill installed correctly"
+
+      - name: Test init --ai cursor
+        run: |
+          mkdir -p /tmp/test-cursor
+          cd /tmp/test-cursor
+          node $GITHUB_WORKSPACE/bin/odoo-skill.js init --ai cursor
+          test -d .cursor/rules/odoo19-module-development
+          test -f .cursor/rules/odoo19-module-development/SKILL.md
+          echo "✔ cursor: skill installed correctly"
+
+      - name: Test init --ai windsurf
+        run: |
+          mkdir -p /tmp/test-windsurf
+          cd /tmp/test-windsurf
+          node $GITHUB_WORKSPACE/bin/odoo-skill.js init --ai windsurf
+          test -d .windsurf/rules/odoo19-module-development
+          test -f .windsurf/rules/odoo19-module-development/SKILL.md
+          echo "✔ windsurf: skill installed correctly"
+
+      - name: Test init --ai copilot
+        run: |
+          mkdir -p /tmp/test-copilot
+          cd /tmp/test-copilot
+          node $GITHUB_WORKSPACE/bin/odoo-skill.js init --ai copilot
+          test -d .github/copilot-skills/odoo19-module-development
+          test -f .github/copilot-skills/odoo19-module-development/SKILL.md
+          echo "✔ copilot: skill installed correctly"
+
+      - name: Test init --ai roocode
+        run: |
+          mkdir -p /tmp/test-roocode
+          cd /tmp/test-roocode
+          node $GITHUB_WORKSPACE/bin/odoo-skill.js init --ai roocode
+          test -d .roo/rules/odoo19-module-development
+          test -f .roo/rules/odoo19-module-development/SKILL.md
+          echo "✔ roocode: skill installed correctly"
+
+      - name: Test init --ai all
+        run: |
+          mkdir -p /tmp/test-all
+          cd /tmp/test-all
+          node $GITHUB_WORKSPACE/bin/odoo-skill.js init --ai all
+          test -d .claude/skills/odoo19-module-development
+          test -d .cursor/rules/odoo19-module-development
+          test -d .windsurf/rules/odoo19-module-development
+          test -d .roo/rules/odoo19-module-development
+          test -d .github/copilot-skills/odoo19-module-development
+          test -d .kiro/rules/odoo19-module-development
+          test -d .gemini/skills/odoo19-module-development
+          test -d .agent/skills/odoo19-module-development
+          test -d .codex/skills/odoo19-module-development
+          test -d .qoder/rules/odoo19-module-development
+          test -d .trae/rules/odoo19-module-development
+          test -d .opencode/skills/odoo19-module-development
+          test -d .continue/skills/odoo19-module-development
+          test -d .codebuddy/skills/odoo19-module-development
+          test -d .factory/skills/odoo19-module-development
+          echo "✔ all: skill installed for all assistants"
+
+      - name: Test unsupported AI type exits with error
+        run: |
+          node $GITHUB_WORKSPACE/bin/odoo-skill.js init --ai unknown 2>&1 && exit 1 || echo "✔ unknown AI type correctly rejected"
+
+  install-from-pack:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Pack and install (simulates npm registry install)
+        run: |
+          TARBALL=$(npm pack --json | node -e "process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>console.log(JSON.parse(d)[0].filename))")
+          mkdir -p /tmp/consumer
+          cd /tmp/consumer
+          npm install $GITHUB_WORKSPACE/$TARBALL
+          ./node_modules/.bin/odoo-skill --help
+          ./node_modules/.bin/odoo-skill init --ai claude
+          test -d .claude/skills/odoo19-module-development
+          test -f .claude/skills/odoo19-module-development/SKILL.md
+          test -d .claude/skills/odoo19-module-development/references
+          echo "✔ npm install and odoo-skill command work"
+
+      - name: Test init --ai all via installed package
+        run: |
+          mkdir -p /tmp/consumer-all
+          cd /tmp/consumer-all
+          TARBALL=$(ls $GITHUB_WORKSPACE/odoo19-module-development-skill-*.tgz 2>/dev/null | head -1)
+          npm install $TARBALL
+          ./node_modules/.bin/odoo-skill init --ai all
+          test -d .claude/skills/odoo19-module-development
+          test -d .cursor/rules/odoo19-module-development
+          test -d .windsurf/rules/odoo19-module-development
+          echo "✔ init --ai all works via installed package"

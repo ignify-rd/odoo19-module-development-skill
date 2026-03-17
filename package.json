@@ -1,0 +1,42 @@
+{
+  "name": "odoo19-module-development-skill",
+  "version": "1.0.0",
+  "description": "AI skill for building production-grade Odoo 19 modules — works with Claude Code, Cursor, Windsurf, Copilot, and 10+ AI assistants",
+  "type": "module",
+  "bin": {
+    "odoo-skill": "./bin/odoo-skill.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "references/",
+    "SKILL.md"
+  ],
+  "scripts": {
+    "test": "node bin/odoo-skill.js --help && node bin/odoo-skill.js init --help && node bin/odoo-skill.js update --help"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ignify-rd/odoo19-module-development-skill.git"
+  },
+  "keywords": [
+    "odoo",
+    "odoo19",
+    "ai",
+    "claude",
+    "skill",
+    "module",
+    "erp",
+    "cursor",
+    "windsurf",
+    "copilot"
+  ],
+  "license": "MIT"
+}

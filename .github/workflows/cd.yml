@@ -1,0 +1,58 @@
+name: CD — Publish to npm
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Verify CLI works
+        run: |
+          node bin/odoo-skill.js --help
+          node bin/odoo-skill.js init --help
+
+      - name: Verify version matches tag
+        run: |
+          PKG_VERSION=$(node -e "console.log(require('./package.json').version)")
+          TAG_VERSION="${GITHUB_REF#refs/tags/v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "❌ package.json version ($PKG_VERSION) does not match tag (v$TAG_VERSION)"
+            exit 1
+          fi
+          echo "✔ Version matches: v$PKG_VERSION"
+
+      - name: Test install from pack
+        run: |
+          TARBALL=$(npm pack --json | node -e "process.stdin.resume();let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>console.log(JSON.parse(d)[0].filename))")
+          mkdir -p /tmp/consumer
+          cd /tmp/consumer
+          npm install $GITHUB_WORKSPACE/$TARBALL
+          ./node_modules/.bin/odoo-skill --help
+          ./node_modules/.bin/odoo-skill init --ai claude
+          test -d .claude/skills/odoo19-module-development
+          test -f .claude/skills/odoo19-module-development/SKILL.md
+          test -d .claude/skills/odoo19-module-development/references
+          echo "✔ Pack install works"
+
+      - name: Publish to npm
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
